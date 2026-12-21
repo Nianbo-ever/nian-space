@@ -14,217 +14,155 @@ import {
   type FestivalInfo,
 } from "@/lib/festivals";
 
-/** 非节日时的日常萌猫玩耍动画：三只完整软萌小猫在草坡上轻推滚毛线球（带拖尾毛线丝，柔和优雅） */
+/** 非节日时的日常萌猫小卡：三只完整软萌小猫并排乖巧坐在一起，轻摆尾巴、微微呼吸陪伴 */
 function PlayingKittensArtwork() {
   return (
     <svg
       viewBox="0 0 132 76"
-      className="h-[68px] w-[118px] drop-shadow-[0_0_12px_rgba(125,211,252,0.32)]"
+      className="h-[68px] w-[118px] drop-shadow-[0_0_12px_rgba(125,211,252,0.3)]"
     >
       {/* 柔和微光小草坡底座 */}
       <ellipse cx="66" cy="67" rx="56" ry="7" fill="#1e3a5f" opacity="0.65" />
       <ellipse cx="66" cy="65" rx="46" ry="4" fill="#38bdf8" opacity="0.14" />
 
-      {/* 远处完整坐姿观战的小灰猫（完整身体 + 尾巴 + 两只前爪 + 好奇跟着毛线球转头） */}
-      <g>
-        {/* 弯曲小尾巴 */}
+      {/* 居中略靠后的小灰猫（完整坐姿 + 尾巴轻摆 + 偶尔轻微歪头） */}
+      <motion.g
+        animate={{ y: [0, -1, 0] }}
+        transition={{ duration: 3.4, repeat: Infinity, ease: "easeInOut" }}
+      >
         <motion.path
-          d="M 74 48 C 82 46 84 39 80 35"
+          d="M 74 52 C 83 50 86 42 81 37"
           animate={{
             d: [
-              "M 74 48 C 82 46 84 39 80 35",
-              "M 74 48 C 83 45 86 38 82 34",
-              "M 74 48 C 82 46 84 39 80 35",
+              "M 74 52 C 83 50 86 42 81 37",
+              "M 74 52 C 84 48 87 40 83 36",
+              "M 74 52 C 83 50 86 42 81 37",
             ],
           }}
-          transition={{ duration: 3.4, repeat: Infinity, ease: "easeInOut" }}
+          transition={{ duration: 3.6, repeat: Infinity, ease: "easeInOut" }}
           stroke="#94a3b8"
-          strokeWidth="3"
+          strokeWidth="3.2"
           strokeLinecap="round"
           fill="none"
         />
-        {/* 完整圆润坐姿身体 */}
         <path
-          d="M 55 50 C 55 41 60 37 66 37 C 72 37 77 41 77 50 C 77 54 72 56 66 56 C 60 56 55 54 55 50 Z"
+          d="M 53 55 C 53 44 59 40 66 40 C 73 40 79 44 79 55 C 79 60 73 62 66 62 C 59 62 53 60 53 55 Z"
           fill="#94a3b8"
         />
-        {/* 浅灰肚皮与两只乖巧前爪 */}
-        <ellipse cx="66" cy="49" rx="6" ry="5" fill="#e2e8f0" opacity="0.85" />
-        <ellipse cx="62" cy="54.5" rx="2.8" ry="1.8" fill="#f1f5f9" />
-        <ellipse cx="70" cy="54.5" rx="2.8" ry="1.8" fill="#f1f5f9" />
+        <ellipse cx="66" cy="53" rx="6.5" ry="5.5" fill="#e2e8f0" opacity="0.85" />
+        <ellipse cx="61.5" cy="60.5" rx="3.1" ry="2" fill="#f1f5f9" />
+        <ellipse cx="70.5" cy="60.5" rx="3.1" ry="2" fill="#f1f5f9" />
 
-        {/* 好奇跟着毛线球左右轻微歪头的圆头 */}
         <motion.g
-          animate={{ rotate: [-5, 5, -5] }}
-          transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
-          style={{ transformOrigin: "66px 36px" }}
+          animate={{ rotate: [-2.5, 2.5, -2.5] }}
+          transition={{ duration: 4.4, repeat: Infinity, ease: "easeInOut" }}
+          style={{ transformOrigin: "66px 39px" }}
         >
-          <path d="M56 29 C54.5 23 56 17.5 59.5 17.5 C62 17.5 64 20.5 65 24 Z" fill="#94a3b8" />
-          <path d="M57.6 27.5 C56.8 23.5 57.6 20 59.6 20 C61.2 20 62.6 22 63.4 24.5 Z" fill="#fbcfe8" />
-          <path d="M76 29 C77.5 23 76 17.5 72.5 17.5 C70 17.5 68 20.5 67 24 Z" fill="#94a3b8" />
-          <path d="M74.4 27.5 C75.2 23.5 74.4 20 72.4 20 C70.8 20 69.4 22 68.6 24.5 Z" fill="#fbcfe8" />
-          <ellipse cx="66" cy="31" rx="11.5" ry="9.5" fill="#cbd5e1" />
-          {/* 跟着球微微左右看的眼睛 */}
-          <motion.g
-            animate={{ x: [-1.2, 1.2, -1.2] }}
-            transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
-          >
-            <circle cx="62" cy="31" r="1.6" fill="#0f172a" />
-            <circle cx="62.5" cy="30.4" r="0.5" fill="#ffffff" />
-            <circle cx="70" cy="31" r="1.6" fill="#0f172a" />
-            <circle cx="70.5" cy="30.4" r="0.5" fill="#ffffff" />
-          </motion.g>
-          <ellipse cx="59" cy="33.5" rx="2" ry="1.3" fill="#fda4af" opacity="0.65" />
-          <ellipse cx="73" cy="33.5" rx="2" ry="1.3" fill="#fda4af" opacity="0.65" />
-          <path d="M64.2 33.8 Q66 35.3 67.8 33.8" stroke="#0f172a" strokeWidth="1.1" strokeLinecap="round" fill="none" />
+          <path d="M55 31 C53.5 24.5 55 19 59 19 C61.5 19 63.8 22 65 25.5 Z" fill="#94a3b8" />
+          <path d="M56.8 29.5 C56 25 56.8 21.5 59 21.5 C60.8 21.5 62.4 23.5 63.2 26 Z" fill="#fbcfe8" />
+          <path d="M77 31 C78.5 24.5 77 19 73 19 C70.5 19 68.2 22 67 25.5 Z" fill="#94a3b8" />
+          <path d="M75.2 29.5 C76 25 75.2 21.5 73 21.5 C71.2 21.5 69.6 23.5 68.8 26 Z" fill="#fbcfe8" />
+          <ellipse cx="66" cy="33" rx="12.2" ry="10" fill="#cbd5e1" />
+          <circle cx="61.8" cy="32.8" r="1.7" fill="#0f172a" />
+          <circle cx="62.4" cy="32.2" r="0.55" fill="#ffffff" />
+          <circle cx="70.2" cy="32.8" r="1.7" fill="#0f172a" />
+          <circle cx="70.8" cy="32.2" r="0.55" fill="#ffffff" />
+          <ellipse cx="58.5" cy="35.5" rx="2.2" ry="1.4" fill="#fda4af" opacity="0.65" />
+          <ellipse cx="73.5" cy="35.5" rx="2.2" ry="1.4" fill="#fda4af" opacity="0.65" />
+          <path d="M64 35.8 Q66 37.5 68 35.8" stroke="#0f172a" strokeWidth="1.2" strokeLinecap="round" fill="none" />
         </motion.g>
-      </g>
+      </motion.g>
 
-      {/* 左侧趴伏轻推毛线球的小橘猫（完整身体 + 柔和摇尾 + 伸爪轻拍） */}
-      <g>
+      {/* 左侧乖巧坐着的小橘猫 */}
+      <motion.g
+        animate={{ y: [0, -0.8, 0] }}
+        transition={{ duration: 3.1, delay: 0.4, repeat: Infinity, ease: "easeInOut" }}
+      >
         <motion.path
-          d="M 16 58 C 7 56 5 46 11 41"
+          d="M 19 59 C 10 57 8 47 14 42"
           animate={{
             d: [
-              "M 16 58 C 7 56 5 46 11 41",
-              "M 16 58 C 8 52 9 43 14 40",
-              "M 16 58 C 7 56 5 46 11 41",
+              "M 19 59 C 10 57 8 47 14 42",
+              "M 19 59 C 11 53 12 44 17 41",
+              "M 19 59 C 10 57 8 47 14 42",
             ],
           }}
-          transition={{ duration: 2.6, repeat: Infinity, ease: "easeInOut" }}
+          transition={{ duration: 3.0, repeat: Infinity, ease: "easeInOut" }}
           stroke="#f59e0b"
           strokeWidth="3.6"
           strokeLinecap="round"
           fill="none"
         />
-        {/* 完整趴伏橘猫身体 */}
         <path
-          d="M 14 60 C 14 50 20 47 28 47 C 36 47 41 51 41 59 C 41 64 35 65 27 65 C 19 65 14 64 14 60 Z"
+          d="M 18 59 C 18 49 23 45 31 45 C 39 45 44 49 44 59 C 44 64 38 66 31 66 C 24 66 18 64 18 59 Z"
           fill="#f59e0b"
         />
-        {/* 橘猫圆润头与双耳 */}
-        <path d="M18 44 C16 37.5 18 32 21.5 32 C24 32 26 35 27 38.5 Z" fill="#f59e0b" />
-        <path d="M19.8 42.5 C18.8 38 19.8 34.5 21.8 34.5 C23.3 34.5 24.8 36.5 25.4 39 Z" fill="#fed7aa" />
-        <path d="M38 44 C40 37.5 38 32 34.5 32 C32 32 30 35 29 38.5 Z" fill="#f59e0b" />
-        <path d="M36.2 42.5 C37.2 38 36.2 34.5 34.2 34.5 C32.7 34.5 31.2 36.5 30.6 39 Z" fill="#fed7aa" />
-        <ellipse cx="28" cy="46" rx="12" ry="9.8" fill="#fbbf24" />
-        <ellipse cx="28" cy="49.5" rx="8" ry="5.5" fill="#fffbeb" opacity="0.92" />
-        <path d="M24.5 38 L25.8 40.8 M28 37.2 L28 40.8 M31.5 38 L30.2 40.8" stroke="#d97706" strokeWidth="1.4" strokeLinecap="round" />
-        <circle cx="24" cy="45.5" r="1.7" fill="#1e293b" />
-        <circle cx="24.5" cy="44.9" r="0.55" fill="#ffffff" />
-        <circle cx="32" cy="45.5" r="1.7" fill="#1e293b" />
-        <circle cx="32.5" cy="44.9" r="0.55" fill="#ffffff" />
-        <ellipse cx="20.5" cy="48.2" rx="2.1" ry="1.4" fill="#fb7185" opacity="0.65" />
-        <ellipse cx="35.5" cy="48.2" rx="2.1" ry="1.4" fill="#fb7185" opacity="0.65" />
-        <path d="M26 48.8 Q28 50.6 30 48.8" stroke="#1e293b" strokeWidth="1.2" strokeLinecap="round" fill="none" />
-        {/* 轻柔向前推毛线球的小前爪 */}
-        <motion.ellipse
-          cx="41"
-          cy="60"
-          rx="4.2"
-          ry="2.6"
-          fill="#fffbeb"
-          stroke="#f59e0b"
-          strokeWidth="0.9"
-          animate={{ x: [0, 4, 0, 0], y: [0, -1.5, 0, 0] }}
-          transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
-        />
-      </g>
+        <ellipse cx="31" cy="57" rx="6.5" ry="5.5" fill="#fffbeb" opacity="0.88" />
+        <ellipse cx="26.5" cy="64.2" rx="3.2" ry="2" fill="#fffbeb" />
+        <ellipse cx="35.5" cy="64.2" rx="3.2" ry="2" fill="#fffbeb" />
 
-      {/* 右侧趴伏轻接毛线球的小白猫 */}
-      <g>
+        <path d="M21 43 C19 36.5 21 31 24.5 31 C27 31 29 34 30 37.5 Z" fill="#f59e0b" />
+        <path d="M22.8 41.5 C21.8 37 22.8 33.5 24.8 33.5 C26.3 33.5 27.8 35.5 28.4 38 Z" fill="#fed7aa" />
+        <path d="M41 43 C43 36.5 41 31 37.5 31 C35 31 33 34 32 37.5 Z" fill="#f59e0b" />
+        <path d="M39.2 41.5 C40.2 37 39.2 33.5 37.2 33.5 C35.7 33.5 34.2 35.5 33.6 38 Z" fill="#fed7aa" />
+        <ellipse cx="31" cy="45" rx="12" ry="9.8" fill="#fbbf24" />
+        <ellipse cx="31" cy="48.5" rx="8" ry="5.5" fill="#fffbeb" opacity="0.92" />
+        <path d="M27.5 37 L28.8 39.8 M31 36.2 L31 39.8 M34.5 37 L33.2 39.8" stroke="#d97706" strokeWidth="1.4" strokeLinecap="round" />
+        <circle cx="27" cy="44.5" r="1.7" fill="#1e293b" />
+        <circle cx="27.5" cy="43.9" r="0.55" fill="#ffffff" />
+        <circle cx="35" cy="44.5" r="1.7" fill="#1e293b" />
+        <circle cx="35.5" cy="43.9" r="0.55" fill="#ffffff" />
+        <ellipse cx="23.5" cy="47.2" rx="2.1" ry="1.4" fill="#fb7185" opacity="0.65" />
+        <ellipse cx="38.5" cy="47.2" rx="2.1" ry="1.4" fill="#fb7185" opacity="0.65" />
+        <path d="M29 47.8 Q31 49.6 33 47.8" stroke="#1e293b" strokeWidth="1.2" strokeLinecap="round" fill="none" />
+      </motion.g>
+
+      {/* 右侧乖巧坐着的小白猫 */}
+      <motion.g
+        animate={{ y: [0, -0.8, 0] }}
+        transition={{ duration: 3.3, delay: 0.8, repeat: Infinity, ease: "easeInOut" }}
+      >
         <motion.path
-          d="M 116 58 C 125 56 127 46 121 41"
+          d="M 113 59 C 122 57 124 47 118 42"
           animate={{
             d: [
-              "M 116 58 C 125 56 127 46 121 41",
-              "M 116 58 C 124 52 123 43 118 40",
-              "M 116 58 C 125 56 127 46 121 41",
+              "M 113 59 C 122 57 124 47 118 42",
+              "M 113 59 C 121 53 120 44 115 41",
+              "M 113 59 C 122 57 124 47 118 42",
             ],
           }}
-          transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
+          transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
           stroke="#e2e8f0"
           strokeWidth="3.6"
           strokeLinecap="round"
           fill="none"
         />
         <path
-          d="M 91 59 C 91 51 96 47 104 47 C 112 47 118 50 118 60 C 118 64 113 65 105 65 C 97 65 91 64 91 59 Z"
+          d="M 88 59 C 88 49 93 45 101 45 C 109 45 114 49 114 59 C 114 64 108 66 101 66 C 94 66 88 64 88 59 Z"
           fill="#e2e8f0"
         />
-        <path d="M94 44 C92 37.5 94 32 97.5 32 C100 32 102 35 103 38.5 Z" fill="#ffffff" />
-        <path d="M95.8 42.5 C94.8 38 95.8 34.5 97.8 34.5 C99.3 34.5 100.8 36.5 101.4 39 Z" fill="#fbcfe8" />
-        <path d="M114 44 C116 37.5 114 32 110.5 32 C108 32 106 35 105 38.5 Z" fill="#ffffff" />
-        <path d="M112.2 42.5 C113.2 38 112.2 34.5 110.2 34.5 C108.7 34.5 107.2 36.5 106.6 39 Z" fill="#fbcfe8" />
-        <ellipse cx="104" cy="46" rx="12" ry="9.8" fill="#ffffff" />
-        <circle cx="100" cy="45.5" r="1.7" fill="#1e293b" />
-        <circle cx="100.5" cy="44.9" r="0.55" fill="#ffffff" />
-        <circle cx="108" cy="45.5" r="1.7" fill="#1e293b" />
-        <circle cx="108.5" cy="44.9" r="0.55" fill="#ffffff" />
-        <ellipse cx="96.5" cy="48.2" rx="2.1" ry="1.4" fill="#fda4af" opacity="0.7" />
-        <ellipse cx="111.5" cy="48.2" rx="2.1" ry="1.4" fill="#fda4af" opacity="0.7" />
-        <path d="M102 48.8 Q104 50.6 106 48.8" stroke="#1e293b" strokeWidth="1.2" strokeLinecap="round" fill="none" />
-        <motion.ellipse
-          cx="91"
-          cy="60"
-          rx="4.2"
-          ry="2.6"
-          fill="#ffffff"
-          stroke="#cbd5e1"
-          strokeWidth="0.9"
-          animate={{ x: [0, 0, -4, 0], y: [0, 0, -1.5, 0] }}
-          transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
-        />
-      </g>
+        <ellipse cx="101" cy="57" rx="6.5" ry="5.5" fill="#ffffff" opacity="0.88" />
+        <ellipse cx="96.5" cy="64.2" rx="3.2" ry="2" fill="#ffffff" />
+        <ellipse cx="105.5" cy="64.2" rx="3.2" ry="2" fill="#ffffff" />
 
-      {/* 地面柔软松散的毛线丝（跟随毛线球滚动） */}
-      <motion.path
-        d="M 48 64 Q 58 67 66 63"
-        animate={{
-          d: [
-            "M 46 64 Q 54 67 61 63",
-            "M 60 65 Q 72 67 82 63",
-            "M 46 64 Q 54 67 61 63",
-          ],
-        }}
-        transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
-        stroke="#f9a8d4"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        fill="none"
-        opacity="0.85"
-      />
-
-      {/* 贴着地面轻柔左右滚动旋转的精致粉色毛线球（不乱飞！） */}
-      <motion.g
-        animate={{
-          x: [-16, 16, -16],
-          y: [0, -1.5, 0, -1.5, 0],
-        }}
-        transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
-      >
-        <motion.g
-          animate={{ rotate: [0, 360, 0] }}
-          transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
-          style={{ transformOrigin: "66px 59px" }}
-        >
-          <circle cx="66" cy="59" r="6.8" fill="#f472b6" stroke="#fbcfe8" strokeWidth="1.2" />
-          {/* 细腻缠绕毛线纹路 */}
-          <path
-            d="M 60.5 56.5 Q 66 60 71.5 56 M 60.5 61.5 Q 66 57.5 71.5 62 M 63 53.5 Q 66.5 59 64 65"
-            stroke="#fdf2f8"
-            strokeWidth="1.05"
-            strokeLinecap="round"
-            fill="none"
-            opacity="0.9"
-          />
-        </motion.g>
+        <path d="M91 43 C89 36.5 91 31 94.5 31 C97 31 99 34 100 37.5 Z" fill="#ffffff" />
+        <path d="M92.8 41.5 C91.8 37 92.8 33.5 94.8 33.5 C96.3 33.5 97.8 35.5 98.4 38 Z" fill="#fbcfe8" />
+        <path d="M111 43 C113 36.5 111 31 107.5 31 C105 31 103 34 102 37.5 Z" fill="#ffffff" />
+        <path d="M109.2 41.5 C110.2 37 109.2 33.5 107.2 33.5 C105.7 33.5 104.2 35.5 103.6 38 Z" fill="#fbcfe8" />
+        <ellipse cx="101" cy="45" rx="12" ry="9.8" fill="#ffffff" />
+        <circle cx="97" cy="44.5" r="1.7" fill="#1e293b" />
+        <circle cx="97.5" cy="43.9" r="0.55" fill="#ffffff" />
+        <circle cx="105" cy="44.5" r="1.7" fill="#1e293b" />
+        <circle cx="105.5" cy="43.9" r="0.55" fill="#ffffff" />
+        <ellipse cx="93.5" cy="47.2" rx="2.1" ry="1.4" fill="#fda4af" opacity="0.7" />
+        <ellipse cx="108.5" cy="47.2" rx="2.1" ry="1.4" fill="#fda4af" opacity="0.7" />
+        <path d="M99 47.8 Q101 49.6 103 47.8" stroke="#1e293b" strokeWidth="1.2" strokeLinecap="round" fill="none" />
       </motion.g>
 
       {/* 细碎微光星点 */}
-      <circle cx="14" cy="18" r="1.6" fill="#fde047" opacity="0.85" />
-      <circle cx="118" cy="17" r="1.5" fill="#7dd3fc" opacity="0.85" />
-      <circle cx="93" cy="24" r="1.2" fill="#f9a8d4" opacity="0.75" />
+      <circle cx="15" cy="18" r="1.6" fill="#fde047" opacity="0.85" />
+      <circle cx="117" cy="17" r="1.5" fill="#7dd3fc" opacity="0.85" />
+      <circle cx="92" cy="21" r="1.2" fill="#f9a8d4" opacity="0.75" />
     </svg>
   );
 }
