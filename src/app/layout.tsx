@@ -10,7 +10,6 @@ import { AmbientParticles } from "@/components/AmbientParticles";
 import { FestivalDecor } from "@/components/FestivalDecor";
 import { CatCompanion, CatPawClickEffect } from "@/components/CatEffects";
 import { TwilightSideMurals } from "@/components/TwilightSideMurals";
-import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { getAdminStatus } from "@/lib/supabase/server";
 
 const geistSans = Geist({
@@ -40,7 +39,6 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const supabaseReady = isSupabaseConfigured();
   const { isAdmin, user } = await getAdminStatus();
 
   return (
@@ -66,10 +64,11 @@ export default async function RootLayout({
           <FestivalDecor isAdmin={isAdmin} />
           <CatCompanion />
           <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-24 pt-20 sm:px-6 sm:pb-20 sm:pt-24 lg:px-8">
+            <FestivalDecor isAdmin={isAdmin} variant="mobile" />
             {children}
           </main>
           <div className="pb-16 md:pb-0">
-            <Footer supabaseReady={supabaseReady} />
+            <Footer />
           </div>
           <MobileBottomNav />
         </div>

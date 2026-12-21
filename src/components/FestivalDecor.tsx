@@ -233,8 +233,14 @@ function FestivalArtwork({ id }: { id: Exclude<FestivalId, "none"> }) {
   }
 }
 
-/** 占据桌面端左侧留白的轻量节日挂件（含 22 个主流中外节日；仅博主实时可见“切换预览节日”） */
-export function FestivalDecor({ isAdmin = false }: { isAdmin?: boolean }) {
+/** 节日限定挂件：desktop 端位于左侧留白悬浮，mobile/平板端以紧凑横条展示在内容顶部（绝不遮挡正文）；仅博主可见预览切换 */
+export function FestivalDecor({
+  isAdmin = false,
+  variant = "desktop",
+}: {
+  isAdmin?: boolean;
+  variant?: "desktop" | "mobile";
+}) {
   const [festival, setFestival] = useState<FestivalInfo | null>(null);
   const [dismissed, setDismissed] = useState(false);
   const [canPreview, setCanPreview] = useState(isAdmin);
@@ -285,6 +291,61 @@ export function FestivalDecor({ isAdmin = false }: { isAdmin?: boolean }) {
     const idx = ALL_FESTIVAL_IDS.indexOf(festival.id);
     const nextId = ALL_FESTIVAL_IDS[(idx + 1) % ALL_FESTIVAL_IDS.length];
     setFestival(FESTIVALS[nextId]);
+  }
+
+  if (variant === "mobile") {
+    return (
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={`m-${festival.id}`}
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -10 }}
+          transition={{ duration: 0.35 }}
+          aria-label="移动端节日限定小卡"
+          className={`mb-4 flex items-center justify-between gap-3 rounded-2xl border bg-gradient-to-r px-3.5 py-2.5 shadow-[0_8px_24px_rgba(4,9,24,0.45)] backdrop-blur-xl xl:hidden ${festival.accent}`}
+        >
+          <div className="flex min-w-0 items-center gap-2.5">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-950/35 p-1 [&_svg]:h-9 [&_svg]:w-9">
+              <FestivalArtwork id={festival.id} />
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1 font-mono text-[10px] opacity-85">
+                <Sparkles className="h-3 w-3 shrink-0" />
+                <span className="truncate">{festival.name}</span>
+              </div>
+              <p className="truncate text-xs font-medium text-white/95">
+                {festival.greeting}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-1">
+            {canPreview && (
+              <button
+                type="button"
+                onClick={cyclePreview}
+                title="仅博主可见：切换预览节日"
+                className="inline-flex items-center gap-0.5 rounded-lg border border-white/15 bg-white/[0.08] px-2 py-1 font-mono text-[10px] text-white/90"
+              >
+                <span>
+                  {currentIndex + 1}/{ALL_FESTIVAL_IDS.length}
+                </span>
+                <ChevronRight className="h-3 w-3" />
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setDismissed(true)}
+              title="收起"
+              className="rounded-md p-1 opacity-70 hover:bg-white/10 hover:opacity-100"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </motion.div>
+      </AnimatePresence>
+    );
   }
 
   return (
