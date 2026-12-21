@@ -190,101 +190,141 @@ export const FESTIVALS: Record<Exclude<FestivalId, "daily">, FestivalInfo> = {
 
 export const ALL_FESTIVAL_IDS = Object.keys(FESTIVALS) as Exclude<FestivalId, "daily">[];
 
-/** 格式化非节日当天的日期（如 "12月22日 · 周二"），0 外部依赖 */
+/** 获取精确的北京时间（Asia/Shanghai, UTC+8）年月日与星期，不受设备或海外服务器时区影响 */
+function getChinaDateParts(now = new Date()): {
+  year: number;
+  month: number;
+  day: number;
+  weekday: number; // 0 = 周日 ... 6 = 周六
+  lunarMonth: number | null;
+  lunarDay: number | null;
+} {
+  const solarParts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Shanghai",
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+    weekday: "short",
+  }).formatToParts(now);
+
+  const year = parseInt(solarParts.find((p) => p.type === "year")?.value ?? "2026", 10);
+  const month = parseInt(solarParts.find((p) => p.type === "month")?.value ?? "1", 10);
+  const day = parseInt(solarParts.find((p) => p.type === "day")?.value ?? "1", 10);
+  const wdStr = solarParts.find((p) => p.type === "weekday")?.value ?? "Sun";
+  const wdMap: Record<string, number> = {
+    Sun: 0,
+    Mon: 1,
+    Tue: 2,
+    Wed: 3,
+    Thu: 4,
+    Fri: 5,
+    Sat: 6,
+  };
+  const weekday = wdMap[wdStr] ?? 0;
+
+  let lunarMonth: number | null = null;
+  let lunarDay: number | null = null;
+  try {
+    const lunarParts = new Intl.DateTimeFormat("zh-CN-u-ca-chinese", {
+      timeZone: "Asia/Shanghai",
+      month: "numeric",
+      day: "numeric",
+    }).formatToParts(now);
+    const mStr = lunarParts.find((p) => p.type === "month")?.value ?? "";
+    const dStr = lunarParts.find((p) => p.type === "day")?.value ?? "";
+    const lm = parseInt(mStr.replace(/\D/g, ""), 10);
+    const ld = parseInt(dStr.replace(/\D/g, ""), 10);
+    if (!Number.isNaN(lm) && !Number.isNaN(ld)) {
+      lunarMonth = lm;
+      lunarDay = ld;
+    }
+  } catch {
+    // 忽略极端环境下农历解析异常
+  }
+
+  return { year, month, day, weekday, lunarMonth, lunarDay };
+}
+
+/** 21 世纪精确天文节气公式（北京时间）：精准区分 2026 冬至为 12 月 22 日而非 21 日 */
+function getWinterSolsticeDay(year: number): number {
+  const y = year % 100;
+  return Math.floor(y * 0.2422 + 21.94) - Math.floor(y / 4);
+}
+
+function getQingmingDay(year: number): number {
+  const y = year % 100;
+  return Math.floor(y * 0.2422 + 4.81) - Math.floor(y / 4);
+}
+
+/** 格式化非节日当天的中国日期（如 "12月21日 · 周一"），强制使用北京时间 */
 export function buildDailyCatCard(now = new Date()): FestivalInfo {
-  const m = now.getMonth() + 1;
-  const d = now.getDate();
+  const { month, day, weekday } = getChinaDateParts(now);
   const weekdays = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
-  const w = weekdays[now.getDay()];
 
   return {
     id: "daily",
-    name: `${m}月${d}日 · ${w}`,
+    name: `${month}月${day}日 · ${weekdays[weekday]}`,
     greeting: "猫猫陪你元气满满的一天 🐾",
     accent: "from-sky-400/18 via-indigo-400/16 to-pink-400/16 border-sky-200/30 text-sky-100",
     particleMood: "star",
   };
 }
 
-/** 利用浏览器内置 Intl 农历 API（0 依赖）获取农历月日 */
-function getLunarMonthDay(date: Date): { month: number; day: number } | null {
-  try {
-    const parts = new Intl.DateTimeFormat("zh-CN-u-ca-chinese", {
-      month: "numeric",
-      day: "numeric",
-    }).formatToParts(date);
-    const monthStr = parts.find((p) => p.type === "month")?.value ?? "";
-    const dayStr = parts.find((p) => p.type === "day")?.value ?? "";
-    const month = parseInt(monthStr.replace(/\D/g, ""), 10);
-    const day = parseInt(dayStr.replace(/\D/g, ""), 10);
-    if (!Number.isNaN(month) && !Number.isNaN(day)) {
-      return { month, day };
-    }
-    return null;
-  } catch {
-    return null;
-  }
-}
-
-/** 计算某月第 N 个星期几（母亲节：5月第2个周日，父亲节：6月第3个周日，感恩节：11月第4个周四） */
+/** 计算某月第 N 个星期几（基于北京时间） */
 function isNthWeekdayOfMonth(
-  date: Date,
-  targetMonth: number,
+  month: number,
+  day: number,
   weekday: number,
+  targetMonth: number,
+  targetWeekday: number,
   nth: number
 ): boolean {
-  if (date.getMonth() + 1 !== targetMonth || date.getDay() !== weekday) {
-    return false;
-  }
-  return Math.ceil(date.getDate() / 7) === nth;
+  if (month !== targetMonth || weekday !== targetWeekday) return false;
+  return Math.ceil(day / 7) === nth;
 }
 
 export function detectTodayFestival(now = new Date()): FestivalInfo | null {
-  const m = now.getMonth() + 1;
-  const d = now.getDate();
+  const { year, month: m, day: d, weekday, lunarMonth, lunarDay } = getChinaDateParts(now);
 
-  // 1. 农历传统大节优先判定（0 外部依赖）
-  const lunar = getLunarMonthDay(now);
-  if (lunar) {
-    // 除夕：明天是正月初一
-    const tomorrow = new Date(now.getTime() + 86400000);
-    const tomorrowLunar = getLunarMonthDay(tomorrow);
-    if (tomorrowLunar?.month === 1 && tomorrowLunar?.day === 1) {
+  // 1. 农历传统大节优先判定（全部按北京时间）
+  if (lunarMonth !== null && lunarDay !== null) {
+    const tomorrow = getChinaDateParts(new Date(now.getTime() + 86400000));
+    if (tomorrow.lunarMonth === 1 && tomorrow.lunarDay === 1) {
       return FESTIVALS["chinese-new-year-eve"];
     }
-    if (lunar.month === 1 && lunar.day >= 1 && lunar.day <= 7) {
+    if (lunarMonth === 1 && lunarDay >= 1 && lunarDay <= 7) {
       return FESTIVALS["spring-festival"];
     }
-    if (lunar.month === 1 && lunar.day === 15) {
+    if (lunarMonth === 1 && lunarDay === 15) {
       return FESTIVALS["lantern-festival"];
     }
-    if (lunar.month === 5 && lunar.day === 5) {
+    if (lunarMonth === 5 && lunarDay === 5) {
       return FESTIVALS["dragon-boat"];
     }
-    if (lunar.month === 7 && lunar.day === 7) {
+    if (lunarMonth === 7 && lunarDay === 7) {
       return FESTIVALS["qixi"];
     }
-    if (lunar.month === 8 && lunar.day === 15) {
+    if (lunarMonth === 8 && lunarDay === 15) {
       return FESTIVALS["mid-autumn"];
     }
   }
 
-  // 2. 公历与国际主流节日
+  // 2. 公历、精确节气与国际主流节日（全部按北京时间）
   if (m === 1 && d <= 3) return FESTIVALS["new-year"];
   if (m === 2 && d === 14) return FESTIVALS["valentines-day"];
   if (m === 3 && d === 8) return FESTIVALS["womens-day"];
-  if (m === 4 && (d === 4 || d === 5)) return FESTIVALS["qingming"];
+  if (m === 4 && d === getQingmingDay(year)) return FESTIVALS["qingming"];
   if (m === 5 && d >= 1 && d <= 3) return FESTIVALS["labor-day"];
   if (m === 5 && d === 4) return FESTIVALS["youth-day"];
-  if (isNthWeekdayOfMonth(now, 5, 0, 2)) return FESTIVALS["mothers-day"];
+  if (isNthWeekdayOfMonth(m, d, weekday, 5, 0, 2)) return FESTIVALS["mothers-day"];
   if (m === 6 && d === 1) return FESTIVALS["childrens-day"];
-  if (isNthWeekdayOfMonth(now, 6, 0, 3)) return FESTIVALS["fathers-day"];
+  if (isNthWeekdayOfMonth(m, d, weekday, 6, 0, 3)) return FESTIVALS["fathers-day"];
   if (m === 9 && d === 10) return FESTIVALS["teachers-day"];
   if (m === 10 && d >= 1 && d <= 7) return FESTIVALS["national-day"];
   if (m === 10 && d === 24) return FESTIVALS["programmers-day"];
   if (m === 10 && d === 31) return FESTIVALS["halloween"];
-  if (isNthWeekdayOfMonth(now, 11, 4, 4)) return FESTIVALS["thanksgiving"];
-  if (m === 12 && (d === 21 || d === 22)) return FESTIVALS["winter-solstice"];
+  if (isNthWeekdayOfMonth(m, d, weekday, 11, 4, 4)) return FESTIVALS["thanksgiving"];
+  if (m === 12 && d === getWinterSolsticeDay(year)) return FESTIVALS["winter-solstice"];
   if (m === 12 && d >= 24 && d <= 26) return FESTIVALS["christmas"];
 
   return null;
