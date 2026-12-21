@@ -366,7 +366,12 @@ export function AdminConsole({
         return;
       }
       setPosts((prev) => prev.map((p) => (p.id === editingPostId ? (data as Post) : p)));
-      setNotice({ type: "ok", text: "文章已更新并同步至线上！" });
+      void fetch("/api/revalidate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tag: "posts" }),
+      });
+      setNotice({ type: "ok", text: "文章已更新并同步刷新线上缓存！" });
     } else {
       const { data, error } = await supabase
         .from("posts")
@@ -380,7 +385,12 @@ export function AdminConsole({
       }
       setPosts((prev) => [data as Post, ...prev]);
       resetPostForm();
-      setNotice({ type: "ok", text: "新文章已发布！" });
+      void fetch("/api/revalidate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tag: "posts" }),
+      });
+      setNotice({ type: "ok", text: "新文章已发布并同步线上缓存！" });
     }
   }
 
@@ -427,6 +437,12 @@ export function AdminConsole({
       setPosts(backup);
       if (editingPostId === post.id) setPostPublished(post.published);
       setNotice({ type: "err", text: `切换可见性失败：${error.message}` });
+    } else {
+      void fetch("/api/revalidate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tag: "posts" }),
+      });
     }
   }
 
@@ -456,6 +472,12 @@ export function AdminConsole({
       setProjects(backup);
       if (editingProjectId === proj.id) setProjPublished(proj.published);
       setNotice({ type: "err", text: `切换项目可见性失败：${error.message}` });
+    } else {
+      void fetch("/api/revalidate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tag: "projects" }),
+      });
     }
   }
 

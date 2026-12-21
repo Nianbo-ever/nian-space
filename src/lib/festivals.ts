@@ -1,5 +1,5 @@
 export type FestivalId =
-  | "none"
+  | "daily"
   | "new-year"
   | "chinese-new-year-eve"
   | "spring-festival"
@@ -24,14 +24,14 @@ export type FestivalId =
   | "christmas";
 
 export interface FestivalInfo {
-  id: Exclude<FestivalId, "none">;
+  id: FestivalId;
   name: string;
   greeting: string;
   accent: string;
   particleMood: "snow" | "lantern" | "warm" | "star";
 }
 
-export const FESTIVALS: Record<Exclude<FestivalId, "none">, FestivalInfo> = {
+export const FESTIVALS: Record<Exclude<FestivalId, "daily">, FestivalInfo> = {
   "new-year": {
     id: "new-year",
     name: "元旦新年",
@@ -188,7 +188,23 @@ export const FESTIVALS: Record<Exclude<FestivalId, "none">, FestivalInfo> = {
   },
 };
 
-export const ALL_FESTIVAL_IDS = Object.keys(FESTIVALS) as Exclude<FestivalId, "none">[];
+export const ALL_FESTIVAL_IDS = Object.keys(FESTIVALS) as Exclude<FestivalId, "daily">[];
+
+/** 格式化非节日当天的日期（如 "12月22日 · 周二"），0 外部依赖 */
+export function buildDailyCatCard(now = new Date()): FestivalInfo {
+  const m = now.getMonth() + 1;
+  const d = now.getDate();
+  const weekdays = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+  const w = weekdays[now.getDay()];
+
+  return {
+    id: "daily",
+    name: `${m}月${d}日 · ${w}`,
+    greeting: "猫猫陪你元气满满的一天 🐾",
+    accent: "from-sky-400/18 via-indigo-400/16 to-pink-400/16 border-sky-200/30 text-sky-100",
+    particleMood: "star",
+  };
+}
 
 /** 利用浏览器内置 Intl 农历 API（0 依赖）获取农历月日 */
 function getLunarMonthDay(date: Date): { month: number; day: number } | null {

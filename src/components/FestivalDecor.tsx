@@ -7,14 +7,101 @@ import { createClient } from "@/lib/supabase/client";
 import { AUTH_CHANGE_EVENT } from "@/lib/guest";
 import {
   ALL_FESTIVAL_IDS,
+  buildDailyCatCard,
   detectTodayFestival,
   FESTIVALS,
   type FestivalId,
   type FestivalInfo,
 } from "@/lib/festivals";
 
-/** 22 个主流节日的软萌微光矢量 SVG 图标（轻量零依赖，走 GPU 合成层） */
-function FestivalArtwork({ id }: { id: Exclude<FestivalId, "none"> }) {
+/** 非节日时的日常萌猫玩耍动画：三只小猫拍毛线球 + 蹦跳互动（GPU 合成层，极轻量） */
+function PlayingKittensArtwork() {
+  return (
+    <svg viewBox="0 0 120 72" className="h-[64px] w-[108px] drop-shadow-[0_0_12px_rgba(125,211,252,0.35)]">
+      {/* 柔和地面微光 */}
+      <ellipse cx="60" cy="64" rx="48" ry="4" fill="#38bdf8" opacity="0.16" />
+
+      {/* 远处探头观战的小灰猫 */}
+      <motion.g
+        animate={{ y: [0, -2, 0] }}
+        transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
+      >
+        <path d="M51 22 C49 16 51 11 54 12 C56 12.5 58 15 59 18 Z" fill="#94a3b8" />
+        <path d="M69 22 C71 16 69 11 66 12 C64 12.5 62 15 61 18 Z" fill="#94a3b8" />
+        <ellipse cx="60" cy="24" rx="11" ry="9" fill="#cbd5e1" />
+        <circle cx="56.5" cy="23.5" r="1.4" fill="#0f172a" />
+        <circle cx="63.5" cy="23.5" r="1.4" fill="#0f172a" />
+        <path d="M58.3 26.2 Q60 27.6 61.7 26.2" stroke="#0f172a" strokeWidth="1.1" strokeLinecap="round" fill="none" />
+      </motion.g>
+
+      {/* 左侧元气小橘猫（轻轻扑跳拍球） */}
+      <motion.g
+        animate={{ y: [0, -5, 0, -1, 0], rotate: [0, 5, 0, -2, 0] }}
+        transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
+        style={{ transformOrigin: "26px 56px" }}
+      >
+        {/* 小尾巴 */}
+        <path d="M13 54 C6 50 6 42 11 39" stroke="#f59e0b" strokeWidth="3.2" strokeLinecap="round" fill="none" />
+        {/* 身体与圆头 */}
+        <ellipse cx="25" cy="54" rx="11" ry="8" fill="#f59e0b" />
+        <path d="M17 38 C15 32 17 27 20 28 C22 29 24 31 25 34 Z" fill="#f59e0b" />
+        <path d="M33 38 C35 32 33 27 30 28 C28 29 26 31 25 34 Z" fill="#f59e0b" />
+        <ellipse cx="25" cy="42" rx="11.5" ry="9.5" fill="#fbbf24" />
+        <ellipse cx="25" cy="45.5" rx="7.5" ry="5" fill="#fffbeb" opacity="0.9" />
+        <circle cx="21.5" cy="41.5" r="1.5" fill="#1e293b" />
+        <circle cx="28.5" cy="41.5" r="1.5" fill="#1e293b" />
+        <circle cx="19" cy="44" r="1.8" fill="#fb7185" opacity="0.65" />
+        <circle cx="31" cy="44" r="1.8" fill="#fb7185" opacity="0.65" />
+        <path d="M23.2 44.5 Q25 46.2 26.8 44.5" stroke="#1e293b" strokeWidth="1.2" strokeLinecap="round" fill="none" />
+        {/* 伸出拍球的小爪 */}
+        <ellipse cx="36" cy="50" rx="3.5" ry="2.4" fill="#fffbeb" />
+      </motion.g>
+
+      {/* 右侧软萌小白猫（交替蹦跳接球） */}
+      <motion.g
+        animate={{ y: [0, -1, 0, -5.5, 0], rotate: [0, 2, 0, -5, 0] }}
+        transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
+        style={{ transformOrigin: "94px 56px" }}
+      >
+        <path d="M107 54 C114 50 114 42 109 39" stroke="#e2e8f0" strokeWidth="3.2" strokeLinecap="round" fill="none" />
+        <ellipse cx="95" cy="54" rx="11" ry="8" fill="#e2e8f0" />
+        <path d="M87 38 C85 32 87 27 90 28 C92 29 94 31 95 34 Z" fill="#ffffff" />
+        <path d="M103 38 C105 32 103 27 100 28 C98 29 96 31 95 34 Z" fill="#ffffff" />
+        <ellipse cx="95" cy="42" rx="11.5" ry="9.5" fill="#ffffff" />
+        <circle cx="91.5" cy="41.5" r="1.5" fill="#1e293b" />
+        <circle cx="98.5" cy="41.5" r="1.5" fill="#1e293b" />
+        <circle cx="89" cy="44" r="1.8" fill="#fda4af" opacity="0.7" />
+        <circle cx="101" cy="44" r="1.8" fill="#fda4af" opacity="0.7" />
+        <path d="M93.2 44.5 Q95 46.2 96.8 44.5" stroke="#1e293b" strokeWidth="1.2" strokeLinecap="round" fill="none" />
+        <ellipse cx="84" cy="50" rx="3.5" ry="2.4" fill="#ffffff" />
+      </motion.g>
+
+      {/* 中间来回抛物线弹跳的发光粉毛线球 */}
+      <motion.g
+        animate={{
+          x: [-17, 0, 17, 0, -17],
+          y: [4, -14, 4, -12, 4],
+          rotate: [0, 180, 360, 180, 0],
+        }}
+        transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
+        style={{ transformOrigin: "60px 52px" }}
+      >
+        <circle cx="60" cy="52" r="6" fill="#f472b6" stroke="#fbcfe8" strokeWidth="1.2" />
+        <path d="M56 49 Q60 53 64 50 M56 54 Q60 51 64 55" stroke="#fdf2f8" strokeWidth="1" fill="none" />
+      </motion.g>
+
+      {/* 闪烁小星光 */}
+      <circle cx="15" cy="18" r="1.8" fill="#fde047" opacity="0.85" />
+      <circle cx="106" cy="16" r="1.6" fill="#7dd3fc" opacity="0.85" />
+    </svg>
+  );
+}
+
+/** 22 个主流节日 + 日常三只小猫玩耍动画 */
+function FestivalArtwork({ id }: { id: FestivalId }) {
+  if (id === "daily") {
+    return <PlayingKittensArtwork />;
+  }
   switch (id) {
     case "winter-solstice":
       return (
@@ -250,8 +337,10 @@ export function FestivalDecor({
   }, [isAdmin]);
 
   useEffect(() => {
-    const today = detectTodayFestival(new Date());
-    setFestival(today);
+    const now = new Date();
+    const today = detectTodayFestival(now);
+    // 有节日显示节日限定小卡；无节日自动显示今日日期 + 三只小猫玩耍动画！
+    setFestival(today ?? buildDailyCatCard(now));
 
     let active = true;
     async function syncAdminPreview() {
@@ -284,13 +373,14 @@ export function FestivalDecor({
 
   if (!festival || dismissed) return null;
 
-  const currentIndex = ALL_FESTIVAL_IDS.indexOf(festival.id);
+  const previewList: FestivalId[] = ["daily", ...ALL_FESTIVAL_IDS];
+  const currentIndex = previewList.indexOf(festival.id);
 
   function cyclePreview() {
     if (!festival) return;
-    const idx = ALL_FESTIVAL_IDS.indexOf(festival.id);
-    const nextId = ALL_FESTIVAL_IDS[(idx + 1) % ALL_FESTIVAL_IDS.length];
-    setFestival(FESTIVALS[nextId]);
+    const idx = previewList.indexOf(festival.id);
+    const nextId = previewList[(idx + 1) % previewList.length];
+    setFestival(nextId === "daily" ? buildDailyCatCard(new Date()) : FESTIVALS[nextId]);
   }
 
   if (variant === "mobile") {
@@ -329,7 +419,7 @@ export function FestivalDecor({
                 className="inline-flex items-center gap-0.5 rounded-lg border border-white/15 bg-white/[0.08] px-2 py-1 font-mono text-[10px] text-white/90"
               >
                 <span>
-                  {currentIndex + 1}/{ALL_FESTIVAL_IDS.length}
+                  {currentIndex + 1}/{previewList.length}
                 </span>
                 <ChevronRight className="h-3 w-3" />
               </button>
@@ -394,7 +484,7 @@ export function FestivalDecor({
             className="mt-2.5 flex w-full items-center justify-center gap-0.5 rounded-lg border border-white/15 bg-white/[0.06] py-1 font-mono text-[10px] text-white/80 transition hover:bg-white/[0.12] hover:text-white"
           >
             <span>
-              预览 ({currentIndex + 1}/{ALL_FESTIVAL_IDS.length})
+              预览 ({currentIndex + 1}/{previewList.length})
             </span>
             <ChevronRight className="h-3 w-3" />
           </button>
