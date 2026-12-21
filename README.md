@@ -1,36 +1,24 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# NianSpace · 廿泊的科技风个人学习博客
 
-## Getting Started
+包含四大板块：**首页**、**算法总结**、**项目展示**、**廿泊 never give up**，以及基于 **Supabase PostgreSQL RLS** 实现的权限隔离系统（仅博主可编辑正文内容，游客可自由阅读与互动评论）。
 
-First, run the development server:
+## 本地启动
 
-```bash
+```powershell
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+打开浏览器访问 `http://localhost:3000` 即可预览（未配置 `.env.local` 时会自动启用本地演示数据）。
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 连接 Supabase 并上线部署
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. 在 [Supabase](https://supabase.com/) 创建免费项目，打开 **SQL Editor**，执行 `supabase/schema.sql`。
+2. 在 **Authentication → Users** 创建你的博主登录账号，并在 SQL Editor 执行 `schema.sql` 底部的管理员绑定 SQL：
+   ```sql
+   insert into public.admin_users (user_id)
+   select id from auth.users where email = '你的博主邮箱@example.com'
+   on conflict do nothing;
+   ```
+3. 复制 `.env.example` 为 `.env.local`，填入你的 `NEXT_PUBLIC_SUPABASE_URL` 与 `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`。
+4. 将代码推送到 GitHub，在 [Vercel](https://vercel.com/) 导入仓库并配置同样的两个环境变量，一键发布上线。

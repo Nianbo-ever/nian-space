@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #0d1324;
+  --surface: #151e35;
+  --foreground: #eef2ff;
 }
 
 @theme inline {
@@ -12,15 +13,120 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: dark;
+  scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
-  background: var(--background);
+  background: radial-gradient(circle at 18% 0%, #172342 0%, #0d1324 52%, #0b1020 100%);
+  background-attachment: fixed;
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* 现代极简点阵纹理（比硬网格更轻盈高级） */
+.tech-dot-bg {
+  background-image: radial-gradient(rgba(148, 163, 184, 0.16) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* 精致深蓝灰磨砂玻璃卡片（带顶部高光边） */
+.glass-card {
+  background: linear-gradient(
+    165deg,
+    rgba(30, 41, 72, 0.62) 0%,
+    rgba(19, 27, 48, 0.72) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
+    0 18px 42px -20px rgba(4, 9, 24, 0.75);
+  backdrop-filter: blur(18px);
+}
+
+.glass-card-hover {
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 260ms ease,
+    box-shadow 260ms ease;
+}
+
+.glass-card-hover:hover {
+  transform: translateY(-3px);
+  border-color: rgba(125, 211, 252, 0.35);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.14),
+    0 24px 52px -20px rgba(56, 189, 248, 0.25);
+}
+
+/* 现代柔和极光渐变字 */
+.text-gradient-tech {
+  background: linear-gradient(115deg, #f8fafc 0%, #7dd3fc 42%, #a5b4fc 75%, #e879f9 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* 环境极光呼吸漂移动画 */
+@keyframes auroraFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.75;
+  }
+  50% {
+    transform: translate3d(28px, 18px, 0) scale(1.08);
+    opacity: 1;
+  }
+}
+
+@keyframes auroraFloatReverse {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.65;
+  }
+  50% {
+    transform: translate3d(-24px, -20px, 0) scale(1.06);
+    opacity: 0.95;
+  }
+}
+
+.animate-aurora {
+  animation: auroraFloat 14s ease-in-out infinite;
+}
+
+.animate-aurora-reverse {
+  animation: auroraFloatReverse 18s ease-in-out infinite;
+}
+
+/* 隐藏横向滚动条（移动端筛选条） */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* 自定义滚动条 */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0d1324;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.26);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(125, 211, 252, 0.5);
 }
