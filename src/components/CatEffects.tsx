@@ -172,123 +172,235 @@ const MOOD_CYCLE: { mood: CatMood; quote: string }[] = [
 function CompanionCatSvg({ breed, mood }: { breed: CatBreed; mood: CatMood }) {
   const isDarkFur = breed.id === "black";
   const mouthColor = isDarkFur ? "#f8fafc" : "#1e293b";
+  const whiskerColor = isDarkFur ? "rgba(248,250,252,0.45)" : "rgba(30,41,59,0.35)";
+  const excited = mood !== "normal" && mood !== "sleepy";
+
+  // 真实的贝塞尔曲线软尾形态（根部深嵌在身体后方 (44, 54)，尾尖自然左右 S 型摆动，绝不“断节”）
+  const tailFrames = excited
+    ? [
+        "M 44 54 C 55 54 63 45 59 34 C 57 29 53 28 52 31",
+        "M 44 54 C 53 56 59 47 64 38 C 66 34 65 29 61 30",
+        "M 44 54 C 56 52 60 41 55 32 C 53 28 49 28 49 32",
+        "M 44 54 C 55 54 63 45 59 34 C 57 29 53 28 52 31",
+      ]
+    : [
+        "M 44 54 C 54 55 61 47 59 37 C 58 33 55 32 54 34",
+        "M 44 54 C 53 56 58 49 62 41 C 64 37 62 34 59 35",
+        "M 44 54 C 55 53 60 44 56 35 C 54 32 51 32 51 35",
+        "M 44 54 C 54 55 61 47 59 37 C 58 33 55 32 54 34",
+      ];
 
   return (
-    <svg viewBox="0 0 68 68" className="h-12 w-12 sm:h-14 sm:w-14">
-      {/* 摇摆小尾巴 */}
+    <svg viewBox="0 0 72 72" className="h-14 w-14 sm:h-[60px] sm:w-[60px] overflow-visible">
+      {/* 1. 底层柔性摇摆尾巴（贝塞尔路径变形，自然左右摇曳） */}
       <motion.path
-        animate={{ rotate: mood !== "normal" ? [0, 16, -12, 0] : [0, 7, -5, 0] }}
-        transition={{ duration: mood !== "normal" ? 0.55 : 2.6, repeat: Infinity }}
-        style={{ transformOrigin: "50px 50px" }}
-        d="M49 51 C58 47 60 38 55 32"
+        d={tailFrames[0]}
+        animate={{ d: tailFrames }}
+        transition={{
+          duration: excited ? 1.05 : 2.8,
+          repeat: Infinity,
+          ease: "easeInOut",
+        }}
         stroke={breed.tail}
-        strokeWidth="4.2"
+        strokeWidth="5"
         strokeLinecap="round"
+        strokeLinejoin="round"
         fill="none"
       />
-
-      {/* 猫耳朵 */}
-      <polygon points="16,28 19,11 31,22" fill={breed.earOuter} />
-      <polygon points="19,25 20.5,15.5 27.5,21.5" fill={breed.earInner} />
-      <polygon points="52,28 49,11 37,22" fill={breed.id === "calico" ? "#78350f" : breed.earOuter} />
-      <polygon points="49,25 47.5,15.5 40.5,21.5" fill={breed.earInner} />
-
-      {/* 圆滚滚身体和头 */}
-      <ellipse cx="34" cy="51" rx="17" ry="10.5" fill={breed.body} />
-      <circle cx="34" cy="35" r="16" fill={breed.head} />
-
-      {/* 品种专属花纹 */}
+      {/* 尾尖柔和浅色高光点缀 */}
       {breed.id === "orange" && (
-        <>
-          {/* 橘猫经典奶白下半脸 + 额头橘纹（致敬大眼探头橘猫！） */}
-          <ellipse cx="34" cy="40.5" rx="12" ry="8.5" fill="#fffbeb" opacity="0.92" />
-          <path d="M29 22 L31 26 M34 21 L34 26 M39 22 L37 26" stroke="#d97706" strokeWidth="1.9" strokeLinecap="round" />
-        </>
-      )}
-      {breed.id === "calico" && (
-        <>
-          <path d="M18 33 A16 16 0 0 1 30 20 Q28 29 18 33 Z" fill="#f97316" opacity="0.88" />
-          <path d="M50 32 A16 16 0 0 0 39 20 Q41 29 50 32 Z" fill="#78350f" opacity="0.82" />
-        </>
-      )}
-      {breed.id === "ragdoll" && (
-        <ellipse cx="34" cy="36" rx="11.5" ry="7.5" fill="#94a3b8" opacity="0.24" />
-      )}
-
-      {/* 腮红 */}
-      <circle cx="22.5" cy="38" r={mood === "shy" ? 3.8 : 2.8} fill={breed.blush} opacity={mood === "shy" ? 0.9 : 0.65} />
-      <circle cx="45.5" cy="38" r={mood === "shy" ? 3.8 : 2.8} fill={breed.blush} opacity={mood === "shy" ? 0.9 : 0.65} />
-
-      {/* 7 种灵动表情 */}
-      {mood === "happy" && (
-        <>
-          <path d="M23.5 34.5 Q26.5 30.5 29.5 34.5" stroke={mouthColor} strokeWidth="2.1" strokeLinecap="round" fill="none" />
-          <path d="M38.5 34.5 Q41.5 30.5 44.5 34.5" stroke={mouthColor} strokeWidth="2.1" strokeLinecap="round" fill="none" />
-        </>
+        <motion.path
+          d={tailFrames[0]}
+          animate={{ d: tailFrames }}
+          transition={{
+            duration: excited ? 1.05 : 2.8,
+            repeat: Infinity,
+            ease: "easeInOut",
+          }}
+          stroke="#fde68a"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          strokeDasharray="3 6"
+          fill="none"
+          opacity="0.7"
+        />
       )}
 
-      {mood === "starry" && (
-        <>
-          <path d="M26.5 29.5 L27.7 32.5 L30.8 33.5 L27.7 34.5 L26.5 37.5 L25.3 34.5 L22.2 33.5 L25.3 32.5 Z" fill="#fde047" />
-          <path d="M41.5 29.5 L42.7 32.5 L45.8 33.5 L42.7 34.5 L41.5 37.5 L40.3 34.5 L37.2 33.5 L40.3 32.5 Z" fill="#fde047" />
-        </>
-      )}
+      {/* 2. 身体与头部整体做极轻柔呼吸起伏 */}
+      <motion.g
+        animate={{ y: excited ? [0, -1.6, 0] : [0, -0.8, 0] }}
+        transition={{
+          duration: excited ? 0.7 : 3.2,
+          repeat: Infinity,
+          ease: "easeInOut",
+        }}
+      >
+        {/* 圆润软萌左耳（带偶尔自然抖耳动效） */}
+        <motion.g
+          animate={{ rotate: [0, 0, -5, 1, 0, 0] }}
+          transition={{ duration: 4.6, repeat: Infinity, times: [0, 0.76, 0.81, 0.85, 0.89, 1] }}
+          style={{ transformOrigin: "24px 26px" }}
+        >
+          <path
+            d="M 16 32 C 13.5 23 15 14 20 12.5 C 24 11.2 29.5 16.5 32 23 Z"
+            fill={breed.earOuter}
+          />
+          <path
+            d="M 18.8 29 C 17.4 23 18.4 17.4 21 16.4 C 23.4 15.6 26.8 19.2 28.6 23.5 Z"
+            fill={breed.earInner}
+          />
+        </motion.g>
 
-      {mood === "wink" && (
-        <>
-          <circle cx="26.5" cy="33.5" r="2.7" fill={breed.eyeColor} />
-          <circle cx="27.3" cy="32.5" r="0.9" fill="#ffffff" />
-          <path d="M38.5 34 Q41.5 31 44.5 34" stroke={mouthColor} strokeWidth="2.1" strokeLinecap="round" fill="none" />
-        </>
-      )}
+        {/* 圆润软萌右耳（错开节奏自然抖耳） */}
+        <motion.g
+          animate={{ rotate: [0, 0, 5, -1, 0, 0] }}
+          transition={{ duration: 5.4, repeat: Infinity, times: [0, 0.62, 0.67, 0.71, 0.75, 1] }}
+          style={{ transformOrigin: "48px 26px" }}
+        >
+          <path
+            d="M 56 32 C 58.5 23 57 14 52 12.5 C 48 11.2 42.5 16.5 40 23 Z"
+            fill={breed.id === "calico" ? "#78350f" : breed.earOuter}
+          />
+          <path
+            d="M 53.2 29 C 54.6 23 53.6 17.4 51 16.4 C 48.6 15.6 45.2 19.2 43.4 23.5 Z"
+            fill={breed.earInner}
+          />
+        </motion.g>
 
-      {mood === "shy" && (
-        <>
-          <path d="M24 32 L29 34 L24 36" stroke={mouthColor} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-          <path d="M44 32 L39 34 L44 36" stroke={mouthColor} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-        </>
-      )}
+        {/* 圆滚滚身体（覆盖住尾巴根部，完全自然衔接） */}
+        <path
+          d="M 18 55 C 18 45 25 42 36 42 C 47 42 54 45 54 55 C 54 62 46 64 36 64 C 26 64 18 62 18 55 Z"
+          fill={breed.body}
+        />
 
-      {mood === "sleepy" && (
-        <>
-          <line x1="23.5" y1="34.5" x2="29.5" y2="34.5" stroke={mouthColor} strokeWidth="2" strokeLinecap="round" />
-          <line x1="38.5" y1="34.5" x2="44.5" y2="34.5" stroke={mouthColor} strokeWidth="2" strokeLinecap="round" />
-          <text x="48" y="23" fontSize="8" fill="#bae6fd" fontWeight="bold">zZ</text>
-        </>
-      )}
+        {/* 圆润包子脸猫头（略扁椭圆比正圆更有软萌绘本感） */}
+        <ellipse cx="36" cy="36" rx="19" ry="16.5" fill={breed.head} />
 
-      {mood === "curious" && (
-        <>
-          {/* 圆溜溜亮晶晶大眼睛 */}
-          <circle cx="26.5" cy="33" r="3.8" fill={breed.id === "orange" ? "#fde047" : breed.eyeColor} stroke={mouthColor} strokeWidth="1.1" />
-          <circle cx="26.5" cy="33" r="2.1" fill="#0f172a" />
-          <circle cx="27.5" cy="31.8" r="0.9" fill="#ffffff" />
-          <circle cx="41.5" cy="33" r="3.8" fill={breed.id === "orange" ? "#fde047" : breed.eyeColor} stroke={mouthColor} strokeWidth="1.1" />
-          <circle cx="41.5" cy="33" r="2.1" fill="#0f172a" />
-          <circle cx="42.5" cy="31.8" r="0.9" fill="#ffffff" />
-        </>
-      )}
+        {/* 品种专属精致花纹 */}
+        {breed.id === "orange" && (
+          <>
+            <ellipse cx="36" cy="41.5" rx="13.5" ry="9" fill="#fffbeb" opacity="0.94" />
+            <path
+              d="M30 22.5 Q31.5 25.5 32.5 27 M36 21.5 L36 27 M42 22.5 Q40.5 25.5 39.5 27"
+              stroke="#d97706"
+              strokeWidth="2"
+              strokeLinecap="round"
+              fill="none"
+            />
+          </>
+        )}
+        {breed.id === "calico" && (
+          <>
+            <path d="M 17.5 34 C 19 24 27 20 33 20.5 C 31 28 24 33 17.5 34 Z" fill="#f97316" opacity="0.9" />
+            <path d="M 54.5 33 C 53 24 46 20 40 20.5 C 42 28 48 32 54.5 33 Z" fill="#78350f" opacity="0.82" />
+          </>
+        )}
+        {breed.id === "ragdoll" && (
+          <ellipse cx="36" cy="37" rx="12.5" ry="8" fill="#94a3b8" opacity="0.22" />
+        )}
 
-      {mood === "normal" && (
-        <>
-          <circle cx="26.5" cy="33.5" r="2.9" fill={breed.eyeColor} />
-          <circle cx="27.3" cy="32.4" r="0.95" fill="#ffffff" />
-          <circle cx="41.5" cy="33.5" r="2.9" fill={breed.eyeColor} />
-          <circle cx="42.3" cy="32.4" r="0.95" fill="#ffffff" />
-        </>
-      )}
+        {/* 细腻小胡须 */}
+        <path
+          d="M 15 36.5 L 20.5 37.5 M 15.5 40.5 L 21 39.8 M 57 36.5 L 51.5 37.5 M 56.5 40.5 L 51 39.8"
+          stroke={whiskerColor}
+          strokeWidth="1.2"
+          strokeLinecap="round"
+        />
 
-      {/* 小鼻子与小猫嘴 */}
-      <polygon points="33,36.8 35,36.8 34,38.1" fill="#fb7185" />
-      {mood === "curious" ? (
-        <circle cx="34" cy="40.5" r="1.8" stroke={mouthColor} strokeWidth="1.4" fill="none" />
-      ) : (
-        <path d="M30.5 39.2 Q32.2 41.2 34 39.2 Q35.8 41.2 37.5 39.2" stroke={mouthColor} strokeWidth="1.5" strokeLinecap="round" fill="none" />
-      )}
+        {/* 软粉腮红 */}
+        <ellipse
+          cx="23.5"
+          cy="39.5"
+          rx={mood === "shy" ? 4.2 : 3.2}
+          ry={mood === "shy" ? 2.8 : 2.1}
+          fill={breed.blush}
+          opacity={mood === "shy" ? 0.88 : 0.62}
+        />
+        <ellipse
+          cx="48.5"
+          cy="39.5"
+          rx={mood === "shy" ? 4.2 : 3.2}
+          ry={mood === "shy" ? 2.8 : 2.1}
+          fill={breed.blush}
+          opacity={mood === "shy" ? 0.88 : 0.62}
+        />
 
-      {/* 项圈与铃铛 */}
-      <path d="M22 48.5 Q34 52.5 46 48.5" stroke={breed.collar} strokeWidth="2.6" strokeLinecap="round" fill="none" />
-      <circle cx="34" cy="51.5" r="2.4" fill="#fde047" />
+        {/* 7 种灵动表情 */}
+        {mood === "happy" && (
+          <>
+            <path d="M24.5 35.5 Q28 31 31.5 35.5" stroke={mouthColor} strokeWidth="2.2" strokeLinecap="round" fill="none" />
+            <path d="M40.5 35.5 Q44 31 47.5 35.5" stroke={mouthColor} strokeWidth="2.2" strokeLinecap="round" fill="none" />
+          </>
+        )}
+
+        {mood === "starry" && (
+          <>
+            <path d="M28 30 L29.3 33.4 L32.8 34.5 L29.3 35.6 L28 39 L26.7 35.6 L23.2 34.5 L26.7 33.4 Z" fill="#fde047" />
+            <path d="M44 30 L45.3 33.4 L48.8 34.5 L45.3 35.6 L44 39 L42.7 35.6 L39.2 34.5 L42.7 33.4 Z" fill="#fde047" />
+          </>
+        )}
+
+        {mood === "wink" && (
+          <>
+            <circle cx="28" cy="34.5" r="3" fill={breed.eyeColor} />
+            <circle cx="29" cy="33.4" r="1" fill="#ffffff" />
+            <path d="M40.5 35 Q44 31.5 47.5 35" stroke={mouthColor} strokeWidth="2.2" strokeLinecap="round" fill="none" />
+          </>
+        )}
+
+        {mood === "shy" && (
+          <>
+            <path d="M25 32.5 L30.5 35 L25 37.5" stroke={mouthColor} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+            <path d="M47 32.5 L41.5 35 L47 37.5" stroke={mouthColor} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+          </>
+        )}
+
+        {mood === "sleepy" && (
+          <>
+            <path d="M24.5 35.5 Q28 37.5 31.5 35.5" stroke={mouthColor} strokeWidth="2" strokeLinecap="round" fill="none" />
+            <path d="M40.5 35.5 Q44 37.5 47.5 35.5" stroke={mouthColor} strokeWidth="2" strokeLinecap="round" fill="none" />
+            <text x="51" y="22" fontSize="8.5" fill="#bae6fd" fontWeight="bold">zZ</text>
+          </>
+        )}
+
+        {mood === "curious" && (
+          <>
+            <circle cx="28" cy="34" r="4.1" fill={breed.id === "orange" ? "#fde047" : breed.eyeColor} stroke={mouthColor} strokeWidth="1.1" />
+            <circle cx="28" cy="34" r="2.2" fill="#0f172a" />
+            <circle cx="29.1" cy="32.7" r="1" fill="#ffffff" />
+            <circle cx="44" cy="34" r="4.1" fill={breed.id === "orange" ? "#fde047" : breed.eyeColor} stroke={mouthColor} strokeWidth="1.1" />
+            <circle cx="44" cy="34" r="2.2" fill="#0f172a" />
+            <circle cx="45.1" cy="32.7" r="1" fill="#ffffff" />
+          </>
+        )}
+
+        {mood === "normal" && (
+          <>
+            <circle cx="28" cy="34.5" r="3.1" fill={breed.eyeColor} />
+            <circle cx="29" cy="33.3" r="1.05" fill="#ffffff" />
+            <circle cx="26.8" cy="35.6" r="0.55" fill="#ffffff" opacity="0.7" />
+            <circle cx="44" cy="34.5" r="3.1" fill={breed.eyeColor} />
+            <circle cx="45" cy="33.3" r="1.05" fill="#ffffff" />
+            <circle cx="42.8" cy="35.6" r="0.55" fill="#ffffff" opacity="0.7" />
+          </>
+        )}
+
+        {/* 小鼻子与软萌猫嘴 */}
+        <path d="M 34.7 37.7 Q 36 37 37.3 37.7 L 36 39.2 Z" fill="#fb7185" />
+        {mood === "curious" ? (
+          <circle cx="36" cy="41.8" r="1.8" stroke={mouthColor} strokeWidth="1.5" fill="none" />
+        ) : (
+          <path d="M32.2 40.2 Q34.1 42.4 36 40.2 Q37.9 42.4 39.8 40.2" stroke={mouthColor} strokeWidth="1.6" strokeLinecap="round" fill="none" />
+        )}
+
+        {/* 项圈与金铃铛 */}
+        <path d="M23.5 50.5 Q36 54.5 48.5 50.5" stroke={breed.collar} strokeWidth="2.6" strokeLinecap="round" fill="none" />
+        <circle cx="36" cy="53.5" r="2.5" fill="#fde047" />
+
+        {/* 两只乖巧揣在身前的小肉垫爪爪 */}
+        <ellipse cx="27.5" cy="61.5" rx="4.2" ry="2.7" fill={breed.head} stroke={breed.body} strokeWidth="0.8" />
+        <ellipse cx="44.5" cy="61.5" rx="4.2" ry="2.7" fill={breed.head} stroke={breed.body} strokeWidth="0.8" />
+      </motion.g>
     </svg>
   );
 }
@@ -383,7 +495,7 @@ export function CatCompanion() {
           whileHover={{ scale: 1.06 }}
           whileTap={{ scale: 0.93 }}
           title={`摸摸${currentBreed.name}（点击触发丰富表情！）`}
-          className="group relative flex h-16 w-16 items-center justify-center rounded-2xl border border-white/15 bg-gradient-to-br from-[#1d2a4d]/92 to-[#111930]/95 shadow-[0_12px_32px_rgba(4,9,24,0.68)] backdrop-blur-xl sm:h-[68px] sm:w-[68px]"
+          className="group relative flex h-16 w-16 items-center justify-center rounded-2xl border border-white/15 bg-gradient-to-br from-[#1d2a4d]/92 to-[#111930]/95 shadow-[0_12px_32px_rgba(4,9,24,0.68)] backdrop-blur-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60 sm:h-[70px] sm:w-[70px]"
         >
           <AnimatePresence>
             {mood === "happy" && (
